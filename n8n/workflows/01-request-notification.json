@@ -1,0 +1,146 @@
+{
+  "name": "LendLoop · Request notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lendloop/request",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "c354b747-4927-46f0-8d0f-d493447f3e53",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "lendloop-request"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.LENDLOOP_OUTBOUND_SECRET;\nif (!secret) throw new Error('LENDLOOP_OUTBOUND_SECRET is not set on the n8n host');\n\nconst item = $input.first();\nconst body = item.json.body;\nconst rawBody = typeof body === 'string'\n  ? body\n  : Buffer.isBuffer(body)\n    ? body.toString('utf8')\n    : JSON.stringify(body || {});\n\nconst header = item.json.headers && item.json.headers['x-lendloop-signature'];\nif (!header) throw new Error('Missing x-lendloop-signature header');\n\nconst parts = {};\nfor (const piece of String(header).split(',')) {\n  const idx = piece.indexOf('=');\n  if (idx > -1) parts[piece.slice(0, idx).trim()] = piece.slice(idx + 1).trim();\n}\n\nconst timestamp = Number(parts.t);\nif (!timestamp || Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) {\n  throw new Error('Signature timestamp outside the 5 minute window');\n}\n\nconst expected = crypto\n  .createHmac('sha256', secret)\n  .update(timestamp + '.' + rawBody)\n  .digest('hex');\nconst given = String(parts.v1 || '');\nconst valid =\n  given.length === expected.length &&\n  crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(given));\nif (!valid) throw new Error('Invalid HMAC signature');\n\nconst payload = JSON.parse(rawBody);\n\nconst subjects = {\n  request_created: 'New request for your tool',\n  request_approved: 'Your borrow request was approved',\n  request_declined: 'Your borrow request was declined',\n  request_returned: 'Your loan was marked returned',\n  request_cancelled: 'A borrow request was cancelled'\n};\n\nconst fmt = (ts) =>\n  new Date(ts).toLocaleDateString('en-US', {\n    month: 'short',\n    day: 'numeric',\n    timeZone: 'UTC'\n  });\n\nconst appUrl = $env.LENDLOOP_APP_URL || '';\nconst lines = [\n  'Hi ' + ((payload.recipient && payload.recipient.name) || 'neighbor') + ',',\n  '',\n  (subjects[payload.type] || 'There is an update on your loan') + ': \"' + payload.toolName + '\".',\n  'Dates: ' + fmt(payload.startDate) + ' - ' + fmt(payload.endDate),\n  'Status: ' + payload.status,\n  ''\n];\nif (appUrl) lines.push('Open LendLoop: ' + appUrl + '/dashboard', '');\nlines.push(\"LendLoop - Borrow what you need. Lend what you don't.\");\n\nreturn [{\n  json: Object.assign({}, payload, {\n    subject: '[LendLoop] ' + (subjects[payload.type] || 'Loan update'),\n    text: lines.join('\\n')\n  })\n}];"
+      },
+      "id": "b899695f-7b02-4192-9262-a33463e730c3",
+      "name": "Verify signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.LENDLOOP_FROM_EMAIL }}",
+        "toEmail": "={{ $json.recipient.email }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {}
+      },
+      "id": "4b764a61-c009-4dad-99f9-9b31dc58d573",
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "brevo-smtp",
+          "name": "Brevo SMTP (LendLoop)"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ received: true }) }}",
+        "options": {}
+      },
+      "id": "3a7bd4bf-78db-417b-b545-a167fb785c79",
+      "name": "Respond to webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nif (!items.length) return [];\nconst first = items[0].json || {};\nconst message =\n  (first.error && first.error.message) || 'E-mail delivery failed';\nthrow new Error(message);"
+      },
+      "id": "4ea82878-c294-48b8-a050-6e779e79e317",
+      "name": "Raise send failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify signature": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Respond to webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Raise send failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

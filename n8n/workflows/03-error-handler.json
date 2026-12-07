@@ -1,0 +1,124 @@
+{
+  "name": "LendLoop · Error handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "0d0c73ce-8355-4875-8db5-e6eb2b51b164",
+      "name": "Error trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.LENDLOOP_INBOUND_SECRET;\nconst base = ($env.LENDLOOP_CONVEX_URL || '').replace(/\\/$/, '');\nif (!secret || !base) {\n  throw new Error('LENDLOOP_INBOUND_SECRET and LENDLOOP_CONVEX_URL must be set on the n8n host');\n}\n\nconst err = $input.first().json || {};\nconst message = String(\n  (err.execution && err.execution.error && err.execution.error.message) ||\n  (err.error && err.error.message) ||\n  err.message ||\n  'Unknown n8n execution error'\n).slice(0, 900);\n\nconst body = JSON.stringify({\n  source: 'n8n:' + ((err.workflow && err.workflow.name) || 'workflow'),\n  message,\n  executionId: err.execution && err.execution.id ? String(err.execution.id) : undefined\n});\n\nconst timestamp = Math.floor(Date.now() / 1000);\nconst signature = crypto\n  .createHmac('sha256', secret)\n  .update(timestamp + '.' + body)\n  .digest('hex');\n\nreturn [{\n  json: {\n    url: base + '/automation/failures',\n    body,\n    signature: 't=' + timestamp + ',v1=' + signature,\n    adminEmail: $env.ADMIN_EMAIL || '',\n    summary: message\n  }\n}];"
+      },
+      "id": "dbfa5a1e-9d10-4031-a717-f95a2cd216f6",
+      "name": "Build failure payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-lendloop-signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {}
+      },
+      "id": "d3fbfb8a-1a51-499f-863d-e96ff19a5ad1",
+      "name": "Report to Convex",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.LENDLOOP_FROM_EMAIL }}",
+        "toEmail": "={{ $json.adminEmail }}",
+        "subject": "[LendLoop] An automation workflow failed",
+        "emailFormat": "text",
+        "text": "={{ 'A LendLoop workflow failed:\n\n' + $json.summary + '\n\nThe failure was also reported to Convex.' }}",
+        "options": {}
+      },
+      "id": "ecd885b9-a6ff-48e2-a395-6d4fee044ea9",
+      "name": "Email admin",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        440,
+        200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "brevo-smtp",
+          "name": "Brevo SMTP (LendLoop)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2
+    }
+  ],
+  "connections": {
+    "Error trigger": {
+      "main": [
+        [
+          {
+            "node": "Build failure payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build failure payload": {
+      "main": [
+        [
+          {
+            "node": "Report to Convex",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

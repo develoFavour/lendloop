@@ -1,0 +1,85 @@
+# n8n automation
+
+Three exported workflows live in [`workflows/`](./workflows):
+
+| File | Trigger | What it does |
+| --- | --- | --- |
+| `01-request-notification.json` | Webhook `POST /webhook/lendloop/request` (called by Convex) | Verifies the HMAC signature, e-mails the recipient, responds `200` |
+| `02-overdue-reminders.json` | Daily schedule (09:00) | Fetches overdue loans from Convex over signed HTTP, e-mails each borrower, writes the reminder back to Convex |
+| `03-error-handler.json` | Error Trigger | Reports a failed execution to Convex and e-mails the admin |
+
+## Local (Docker)
+
+From the repository root:
+
+```bash
+docker compose up -d
+```
+
+- n8n: <http://localhost:5678> (create the owner account on first visit)
+- Mailpit inbox: <http://localhost:8025>
+- SMTP for development: host `mailpit`, port `1025`, no auth, no TLS
+
+Environment variables come from `.env` (see `.env.example`). They are read in
+workflows with `$env.*`.
+
+## Credentials
+
+Create an **SMTP** credential in n8n named `Brevo SMTP (LendLoop)`:
+
+| Environment | Host | Port | User / password |
+| --- | --- | --- | --- |
+| Local | `mailpit` | `1025` | none |
+| Production | `smtp-relay.brevo.com` | `587` | Brevo SMTP login + SMTP key |
+
+The e-mail node references the credential by name only. No secret is ever
+inside the exported workflow JSON.
+
+## Import
+
+1. n8n → **Workflows → Import from file**, pick the three JSON files.
+2. Open each workflow and attach the SMTP credential to the e-mail nodes.
+3. In the two e-mail workflows, open **Workflow settings → Error workflow**
+   and select `LendLoop · Error handler`.
+4. Activate `01` and `02` (webhook and schedule).
+
+The Webhook node uses **Raw body** so the HMAC is verified over the exact bytes
+Convex signed. If you rebuild that node, keep that option enabled.
+
+## Signing scheme
+
+Both directions use the same canonical string:
+
+```
+X-LendLoop-Signature: t=<unix seconds>,v1=<hex hmac-sha256(secret, `${t}.${rawBody}`)>
+```
+
+- Receivers verify against the **raw** body (before `JSON.parse`), reject
+  timestamps outside ±5 minutes, and persist the signature to prevent replays
+  (Convex keeps accepted signatures in `httpReplays`).
+- Two independent secrets are used: `LENDLOOP_OUTBOUND_SECRET` (Convex → n8n)
+  and `LENDLOOP_INBOUND_SECRET` (n8n → Convex).
+- For `GET` requests the body is empty: sign `"<t>."`.
+
+## Reliability
+
+- Convex writes notifications to an outbox table in the same transaction as the
+  state change, then a scheduled action delivers them with exponential backoff
+  (30s → 2m → 10m, 4 attempts). A down n8n never blocks a user mutation.
+- n8n e-mail nodes retry 3 times; failures route to the error workflow.
+- Reminder write-backs are deduplicated by `reminderKey`
+  (`reminder:<requestId>:<yyyy-mm-dd>`), so retries never double-count.
+
+## Deploying to Railway
+
+1. New project → deploy Docker image `docker.n8n.io/n8nio/n8n` (or this repo's
+   `n8n/Dockerfile`).
+2. Add a **Postgres** service and set `DB_TYPE=postgresdb`,
+   `DB_POSTGRESDB_HOST=${{Postgres.PGHOST}}`, … (or use the SQLite volume).
+3. Mount a volume at `/home/node/.n8n` so the encryption key and credentials
+   survive redeploys.
+4. Set the variables from `.env.example` (`N8N_ENCRYPTION_KEY`,
+   `LENDLOOP_*`, `WEBHOOK_URL`, `N8N_HOST`, `N8N_PROTOCOL=https`,
+   `GENERIC_TIMEZONE`).
+5. Generate a public domain; `WEBHOOK_URL` must be
+   `https://<domain>/` so the Convex `N8N_WEBHOOK_URL` matches.
