@@ -31,11 +31,14 @@ services:
       N8N_HOST: localhost
       N8N_PORT: 5678
       N8N_PROTOCOL: http
-      WEBHOOK_URL: http://localhost:5678/
+      N8N_WEBHOOK_URL: http://localhost:5678/
       GENERIC_TIMEZONE: Africa/Lagos
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_SECURE_COOKIE: "false"
+      # The Code nodes read LENDLOOP_* from the environment (self-hosted).
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
       # Shared with the Convex deployment (never committed):
       LENDLOOP_CONVEX_URL: ${LENDLOOP_CONVEX_URL}
       LENDLOOP_INBOUND_SECRET: ${LENDLOOP_INBOUND_SECRET}

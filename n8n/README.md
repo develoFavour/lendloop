@@ -1,4 +1,4 @@
-# n8n automation
+﻿# n8n automation
 
 Three exported workflows live in [`workflows/`](./workflows):
 
@@ -48,6 +48,17 @@ Convex signed. If you rebuild that node, keep that option enabled.
 
 ## Signing scheme
 
+The Code nodes use Node's `crypto` module and read `LENDLOOP_*` from the
+environment, so the n8n host needs:
+
+```
+NODE_FUNCTION_ALLOW_BUILTIN=crypto
+N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+```
+
+Both are already set in `docker-compose.yml`; set the same on Railway. Never set
+these to expose unrelated modules or secrets you don't need in workflows.
+
 Both directions use the same canonical string:
 
 ```
@@ -79,7 +90,8 @@ X-LendLoop-Signature: t=<unix seconds>,v1=<hex hmac-sha256(secret, `${t}.${rawBo
 3. Mount a volume at `/home/node/.n8n` so the encryption key and credentials
    survive redeploys.
 4. Set the variables from `.env.example` (`N8N_ENCRYPTION_KEY`,
-   `LENDLOOP_*`, `WEBHOOK_URL`, `N8N_HOST`, `N8N_PROTOCOL=https`,
+   `LENDLOOP_*`, `N8N_WEBHOOK_URL`, `N8N_HOST`, `N8N_PROTOCOL=https`,
    `GENERIC_TIMEZONE`).
-5. Generate a public domain; `WEBHOOK_URL` must be
+5. Generate a public domain; `N8N_WEBHOOK_URL` must be
    `https://<domain>/` so the Convex `N8N_WEBHOOK_URL` matches.
+

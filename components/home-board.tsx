@@ -48,10 +48,10 @@ export function HomeBoard() {
           </Badge>
           <h1 className="max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
             Borrow what you need.
-            <span className="text-brand"> Lend what you donâ€™t.</span>
+            <span className="text-brand"> Lend what you don’t.</span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
-            LendLoop is a neighborhood board for lending tools. List whatâ€™s
+            LendLoop is a neighborhood board for lending tools. List what’s
             gathering dust in your shed, request what you need for the
             weekend, and let automated reminders handle the back-and-forth.
           </p>
@@ -135,7 +135,7 @@ export function HomeBoard() {
           </div>
 
           {tools === undefined ? (
-            <LoadingBlock label="Loading the shelfâ€¦" />
+            <LoadingBlock label="Loading the shelf…" />
           ) : tools.length === 0 ? (
             <Card className="mt-6 px-6 py-12 text-center">
               <p className="text-sm font-medium">The shelf is empty right now.</p>
@@ -170,7 +170,7 @@ export function HomeBoard() {
         <div className="flex flex-col items-start justify-between gap-5 rounded-2xl bg-brand px-6 py-8 text-white sm:flex-row sm:items-center sm:px-10">
           <div>
             <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-              Your shed is someoneâ€™s missing piece.
+              Your shed is someone’s missing piece.
             </h2>
             <p className="mt-1 text-sm text-white/80">
               Join LendLoop and start lending in your neighborhood.
