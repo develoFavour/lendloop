@@ -13,7 +13,7 @@ flowchart LR
   U[Browser] --> V[Vercel · Next.js]
   V --> C[Convex Cloud]
   C -->|signed POST| N[Railway · n8n]
-  N -->|Brevo SMTP| E[E-mail]
+  N -->|Brevo API| E[E-mail]
   N -->|signed GET/POST| C
 ```
 
@@ -94,17 +94,15 @@ Set these in **Convex → Settings → Environment Variables** (production deplo
 
 6. Settings → Networking → **Generate domain**. Copy it into
    `N8N_WEBHOOK_URL` on Convex.
-7. Open the n8n editor, create the SMTP credential (Brevo), import the three
-   workflows, attach the credential, set the **Error workflow** on workflows 1
-   and 2, then activate 1 and 2.
+7. Open the n8n editor, import the three workflows, set the **Error workflow**
+   on workflows 1 and 2, then activate 1 and 2.
 
 ## 4. Brevo
 
 1. Create an account at brevo.com.
 2. **Senders & IP → Senders** → verify `opiafavour10@gmail.com`.
-3. **SMTP & API → SMTP** → copy the SMTP login and key.
-4. n8n SMTP credential: host `smtp-relay.brevo.com`, port `587`, TLS on, the
-   login/key above.
+3. **SMTP & API → API keys** → create a key and set it as `BREVO_API_KEY`
+   on the n8n host.
 
 Free tier: 300 e-mails/day.
 

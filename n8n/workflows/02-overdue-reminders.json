@@ -14,7 +14,7 @@
           ]
         }
       },
-      "id": "d2074e11-796f-414e-93c3-1076d6e8a0aa",
+      "id": "b77f8aca-d60d-4f5a-8fd2-cda3786d3d08",
       "name": "Daily schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -28,7 +28,7 @@
         "mode": "runOnceForAllItems",
         "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.LENDLOOP_INBOUND_SECRET;\nconst base = $env.LENDLOOP_CONVEX_URL;\nif (!secret || !base) {\n  throw new Error('LENDLOOP_INBOUND_SECRET and LENDLOOP_CONVEX_URL must be set on the n8n host');\n}\n\nconst timestamp = Math.floor(Date.now() / 1000);\nconst signature = crypto\n  .createHmac('sha256', secret)\n  .update(timestamp + '.')\n  .digest('hex');\n\nreturn [{\n  json: {\n    url: base.replace(/\\/$/, '') + '/automation/overdue',\n    signature: 't=' + timestamp + ',v1=' + signature\n  }\n}];"
       },
-      "id": "7913ba2f-8f4a-4118-b6d9-47905da9c136",
+      "id": "384971aa-5758-4834-a88c-fa274f39e037",
       "name": "Sign overdue fetch",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -52,7 +52,7 @@
         },
         "options": {}
       },
-      "id": "03c4ff96-a967-4bfc-b850-0237b7c6b92f",
+      "id": "3835f987-7ff1-4870-aee5-136bd1ad878e",
       "name": "Fetch overdue loans",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -66,7 +66,7 @@
         "mode": "runOnceForAllItems",
         "jsCode": "const data = $input.first().json;\nconst items = Array.isArray(data.items) ? data.items : [];\nreturn items.map((item) => ({ json: item }));"
       },
-      "id": "2884ec48-4f29-40a4-941e-6953406889b7",
+      "id": "0f89b3d3-73a7-4a57-9fac-24d799a4a85a",
       "name": "Split loans",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -77,28 +77,48 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.LENDLOOP_FROM_EMAIL }}",
-        "toEmail": "={{ $json.borrowerEmail }}",
-        "subject": "={{ '[LendLoop] Overdue: ' + $json.toolName }}",
-        "emailFormat": "text",
-        "text": "={{ 'Hi ' + $json.borrowerName + ',\\n\\nYour loan of \"' + $json.toolName + '\" was due on ' + new Date($json.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' and is now ' + $json.daysOverdue + ' day(s) overdue.\\n\\nPlease return it to your neighbor, or reply to arrange an extension.\\n\\nLendLoop - Borrow what you need. Lend what you don\\'t.' }}",
-        "options": {}
+        "mode": "runOnceForEachItem",
+        "jsCode": "const loan = $json;\n\nconst esc = (value) => String(value == null ? '' : value)\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;')\n  .replace(/'/g, '&#39;');\n\nconst fmt = (ts) => new Date(ts).toLocaleDateString('en-US', {\n  month: 'short', day: 'numeric', timeZone: 'UTC'\n});\n\nconst row = (label, value) =>\n  '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#f4f2f0;border-radius:10px;margin-bottom:8px;\">' +\n  '<tr><td style=\"padding:10px 14px;font-size:13px;color:#6d6c6b;\">' + esc(label) + '</td>' +\n  '<td align=\"right\" style=\"padding:10px 14px;font-size:13px;font-weight:600;color:#0c0a08;\">' + esc(value) + '</td></tr></table>';\n\nconst layout = (title, intro, rows, cta) =>\n  '<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">' +\n  '<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>' +\n  '<body style=\"margin:0;padding:32px 16px;background:#f4f2f0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0c0a08;\">' +\n  '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr><td align=\"center\">' +\n  '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:540px;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;\">' +\n  '<tr><td style=\"background:#0c0a08;padding:20px 28px;\">' +\n  '<span style=\"color:#e4f222;font-size:16px;font-weight:700;letter-spacing:-0.3px;\">LendLoop</span>' +\n  '<span style=\"color:#ffffff;opacity:0.65;font-size:12px;margin-left:10px;\">Borrow what you need. Lend what you don\\u2019t.</span>' +\n  '</td></tr><tr><td style=\"padding:28px;\">' +\n  '<h1 style=\"margin:0 0 8px;font-size:22px;line-height:1.25;letter-spacing:-0.4px;\">' + esc(title) + '</h1>' +\n  '<p style=\"margin:0 0 20px;font-size:15px;line-height:24px;color:#6d6c6b;\">' + intro + '</p>' +\n  rows +\n  (cta ? '<p style=\"margin:26px 0 0;text-align:center;\"><a href=\"' + esc(cta.url) + '\" style=\"display:inline-block;background:#e4f222;color:#0c0a08;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:6px;\">' + esc(cta.label) + '</a></p>' : '') +\n  '<p style=\"margin:26px 0 0;padding-top:18px;border-top:1px solid #f1f0ee;font-size:12px;line-height:18px;color:#6d6c6b;\">You are receiving this because of activity on your LendLoop account.</p>' +\n  '</td></tr></table></td></tr></table></body></html>';\n\nconst fromEmail = $env.LENDLOOP_FROM_EMAIL;\nif (!fromEmail) throw new Error('LENDLOOP_FROM_EMAIL is not set on the n8n host');\n\nconst appUrl = ($env.LENDLOOP_APP_URL || '').replace(/\\/$/, '');\n\nreturn {\n  json: {\n    requestId: loan.requestId,\n    reminderKey: loan.reminderKey,\n    payload: {\n      sender: { name: 'LendLoop', email: fromEmail },\n      to: [{ email: loan.borrowerEmail, name: loan.borrowerName || undefined }],\n      subject: '[LendLoop] Overdue: ' + loan.toolName,\n      htmlContent: layout(\n        'Your loan is overdue',\n        'Hi ' + esc(loan.borrowerName || 'neighbor') + ', this tool was due back and is still out.',\n        row('Tool', loan.toolName) +\n          row('Due', fmt(loan.endDate)) +\n          row('Days overdue', String(loan.daysOverdue)),\n        appUrl ? { url: appUrl + '/dashboard', label: 'Open LendLoop' } : null\n      )\n    }\n  }\n};"
       },
-      "id": "aae90613-e8c8-4718-ba95-7ab35bf6688a",
-      "name": "Send reminder",
-      "type": "n8n-nodes-base.emailSend",
-      "typeVersion": 2.1,
+      "id": "6e950497-7c63-4304-957e-5a4b1426c3ef",
+      "name": "Build reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         880,
         0
-      ],
-      "credentials": {
-        "smtp": {
-          "id": "brevo-smtp",
-          "name": "Brevo SMTP (LendLoop)"
-        }
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.brevo.com/v3/smtp/email",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "={{ $env.BREVO_API_KEY }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {}
       },
-      "onError": "continueErrorOutput",
+      "id": "938bcd68-ac38-4845-86c9-7646e62252d8",
+      "name": "Send reminder via Brevo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000
@@ -106,14 +126,14 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const items = $input.all();\nreturn [{\n  json: {\n    reminders: items.map((item) => ({\n      requestId: item.json.requestId,\n      reminderKey: item.json.reminderKey,\n      providerRef: 'smtp:' + item.json.reminderKey\n    }))\n  }\n}];"
+        "jsCode": "const originals = $('Build reminder').all();\nconst responses = $input.all();\nif (originals.length !== responses.length) {\n  throw new Error('Reminder send/ack mismatch: ' + responses.length + ' of ' + originals.length);\n}\n\nconst reminders = originals.map((item, index) => ({\n  requestId: item.json.requestId,\n  reminderKey: item.json.reminderKey,\n  providerRef:\n    'brevo:' +\n    ((responses[index] && responses[index].json && responses[index].json.messageId) ||\n      item.json.reminderKey)\n}));\n\nreturn [{ json: { reminders } }];"
       },
-      "id": "f4c4bfb8-27ad-4b54-82a2-8eb111e4ba11",
+      "id": "c9c36af3-73c1-47d3-8c1b-23bf15894948",
       "name": "Collect reminders",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
+        1320,
         0
       ]
     },
@@ -122,12 +142,12 @@
         "mode": "runOnceForAllItems",
         "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.LENDLOOP_INBOUND_SECRET;\nconst base = $env.LENDLOOP_CONVEX_URL;\nif (!secret || !base) {\n  throw new Error('LENDLOOP_INBOUND_SECRET and LENDLOOP_CONVEX_URL must be set on the n8n host');\n}\n\nconst body = JSON.stringify({ reminders: $json.reminders });\nconst timestamp = Math.floor(Date.now() / 1000);\nconst signature = crypto\n  .createHmac('sha256', secret)\n  .update(timestamp + '.' + body)\n  .digest('hex');\n\nreturn [{\n  json: {\n    url: base.replace(/\\/$/, '') + '/automation/reminders',\n    body,\n    signature: 't=' + timestamp + ',v1=' + signature\n  }\n}];"
       },
-      "id": "c600e1c2-46fe-4d6b-9a41-e0854515b53f",
+      "id": "c6059315-631d-440d-b637-f90376987301",
       "name": "Sign write-back",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -149,27 +169,13 @@
         "jsonBody": "={{ $json.body }}",
         "options": {}
       },
-      "id": "4cf8e371-b8c1-4e47-98a1-6c730d006ad7",
+      "id": "e9f0d80e-a747-41b0-9c49-ec7945ab06ab",
       "name": "Write back to Convex",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1540,
+        1760,
         0
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "jsCode": "const items = $input.all();\nconst first = (items[0] && items[0].json) || {};\nconst message =\n  (first.error && first.error.message) || 'Reminder e-mail failed';\nthrow new Error(message);"
-      },
-      "id": "84fda056-bd1b-4d1e-b599-fbb5b7b88037",
-      "name": "Raise reminder failure",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        880,
-        200
       ]
     }
   ],
@@ -211,25 +217,29 @@
       "main": [
         [
           {
-            "node": "Send reminder",
+            "node": "Build reminder",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Send reminder": {
+    "Build reminder": {
+      "main": [
+        [
+          {
+            "node": "Send reminder via Brevo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send reminder via Brevo": {
       "main": [
         [
           {
             "node": "Collect reminders",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Raise reminder failure",
             "type": "main",
             "index": 0
           }

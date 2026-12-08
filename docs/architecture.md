@@ -8,7 +8,7 @@ flowchart LR
   N -->|session JWT| C[Clerk]
   N <-->|WebSocket / queries| V[Convex]
   V -->|outbox: signed POST| W[n8n · Railway]
-  W -->|SMTP| B[Brevo]
+  W -->|Brevo API| B[Brevo]
   W -->|signed GET / write-back| V
   N -.->|auth headers| V
 ```

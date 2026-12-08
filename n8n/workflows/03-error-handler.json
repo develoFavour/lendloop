@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "0d0c73ce-8355-4875-8db5-e6eb2b51b164",
+      "id": "babdbd4f-fa1e-4558-9ca1-d3c71e3d2f49",
       "name": "Error trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -15,9 +15,9 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.LENDLOOP_INBOUND_SECRET;\nconst base = ($env.LENDLOOP_CONVEX_URL || '').replace(/\\/$/, '');\nif (!secret || !base) {\n  throw new Error('LENDLOOP_INBOUND_SECRET and LENDLOOP_CONVEX_URL must be set on the n8n host');\n}\n\nconst err = $input.first().json || {};\nconst message = String(\n  (err.execution && err.execution.error && err.execution.error.message) ||\n  (err.error && err.error.message) ||\n  err.message ||\n  'Unknown n8n execution error'\n).slice(0, 900);\n\nconst body = JSON.stringify({\n  source: 'n8n:' + ((err.workflow && err.workflow.name) || 'workflow'),\n  message,\n  executionId: err.execution && err.execution.id ? String(err.execution.id) : undefined\n});\n\nconst timestamp = Math.floor(Date.now() / 1000);\nconst signature = crypto\n  .createHmac('sha256', secret)\n  .update(timestamp + '.' + body)\n  .digest('hex');\n\nreturn [{\n  json: {\n    url: base + '/automation/failures',\n    body,\n    signature: 't=' + timestamp + ',v1=' + signature,\n    adminEmail: $env.ADMIN_EMAIL || '',\n    summary: message\n  }\n}];"
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.LENDLOOP_INBOUND_SECRET;\nconst base = ($env.LENDLOOP_CONVEX_URL || '').replace(/\\/$/, '');\nif (!secret || !base) {\n  throw new Error('LENDLOOP_INBOUND_SECRET and LENDLOOP_CONVEX_URL must be set on the n8n host');\n}\n\nconst err = $input.first().json || {};\nconst message = String(\n  (err.execution && err.execution.error && err.execution.error.message) ||\n  (err.error && err.error.message) ||\n  err.message ||\n  'Unknown n8n execution error'\n).slice(0, 900);\nconst source = 'n8n:' + ((err.workflow && err.workflow.name) || 'workflow');\n\nconst body = JSON.stringify({\n  source,\n  message,\n  executionId: err.execution && err.execution.id ? String(err.execution.id) : undefined\n});\n\nconst timestamp = Math.floor(Date.now() / 1000);\nconst signature = crypto\n  .createHmac('sha256', secret)\n  .update(timestamp + '.' + body)\n  .digest('hex');\n\nconst esc = (value) => String(value == null ? '' : value)\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;')\n  .replace(/'/g, '&#39;');\n\nconst fmt = (ts) => new Date(ts).toLocaleDateString('en-US', {\n  month: 'short', day: 'numeric', timeZone: 'UTC'\n});\n\nconst row = (label, value) =>\n  '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#f4f2f0;border-radius:10px;margin-bottom:8px;\">' +\n  '<tr><td style=\"padding:10px 14px;font-size:13px;color:#6d6c6b;\">' + esc(label) + '</td>' +\n  '<td align=\"right\" style=\"padding:10px 14px;font-size:13px;font-weight:600;color:#0c0a08;\">' + esc(value) + '</td></tr></table>';\n\nconst layout = (title, intro, rows, cta) =>\n  '<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">' +\n  '<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>' +\n  '<body style=\"margin:0;padding:32px 16px;background:#f4f2f0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0c0a08;\">' +\n  '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr><td align=\"center\">' +\n  '<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:540px;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;\">' +\n  '<tr><td style=\"background:#0c0a08;padding:20px 28px;\">' +\n  '<span style=\"color:#e4f222;font-size:16px;font-weight:700;letter-spacing:-0.3px;\">LendLoop</span>' +\n  '<span style=\"color:#ffffff;opacity:0.65;font-size:12px;margin-left:10px;\">Borrow what you need. Lend what you don\\u2019t.</span>' +\n  '</td></tr><tr><td style=\"padding:28px;\">' +\n  '<h1 style=\"margin:0 0 8px;font-size:22px;line-height:1.25;letter-spacing:-0.4px;\">' + esc(title) + '</h1>' +\n  '<p style=\"margin:0 0 20px;font-size:15px;line-height:24px;color:#6d6c6b;\">' + intro + '</p>' +\n  rows +\n  (cta ? '<p style=\"margin:26px 0 0;text-align:center;\"><a href=\"' + esc(cta.url) + '\" style=\"display:inline-block;background:#e4f222;color:#0c0a08;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:6px;\">' + esc(cta.label) + '</a></p>' : '') +\n  '<p style=\"margin:26px 0 0;padding-top:18px;border-top:1px solid #f1f0ee;font-size:12px;line-height:18px;color:#6d6c6b;\">You are receiving this because of activity on your LendLoop account.</p>' +\n  '</td></tr></table></td></tr></table></body></html>';\n\nconst fromEmail = $env.LENDLOOP_FROM_EMAIL;\nif (!fromEmail) throw new Error('LENDLOOP_FROM_EMAIL is not set on the n8n host');\n\nconst adminEmail = $env.ADMIN_EMAIL || fromEmail;\n\nreturn [{\n  json: {\n    url: base + '/automation/failures',\n    body,\n    signature: 't=' + timestamp + ',v1=' + signature,\n    brevoPayload: {\n      sender: { name: 'LendLoop', email: fromEmail },\n      to: [{ email: adminEmail }],\n      subject: '[LendLoop] An automation workflow failed',\n      htmlContent: layout(\n        'Automation failure',\n        'A LendLoop workflow failed. The details were also reported to Convex.',\n        row('Source', source) + row('Error', message),\n        null\n      )\n    }\n  }\n}];"
       },
-      "id": "dbfa5a1e-9d10-4031-a717-f95a2cd216f6",
+      "id": "6e54da2a-5fc2-4334-92a0-dc9cbbaddd9c",
       "name": "Build failure payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -44,7 +44,7 @@
         "jsonBody": "={{ $json.body }}",
         "options": {}
       },
-      "id": "d3fbfb8a-1a51-499f-863d-e96ff19a5ad1",
+      "id": "7d7c8568-7bf0-40e6-9e0b-95c27ff72cd7",
       "name": "Report to Convex",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -58,27 +58,35 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.LENDLOOP_FROM_EMAIL }}",
-        "toEmail": "={{ $json.adminEmail }}",
-        "subject": "[LendLoop] An automation workflow failed",
-        "emailFormat": "text",
-        "text": "={{ 'A LendLoop workflow failed:\n\n' + $json.summary + '\n\nThe failure was also reported to Convex.' }}",
+        "method": "POST",
+        "url": "https://api.brevo.com/v3/smtp/email",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "={{ $env.BREVO_API_KEY }}"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.brevoPayload) }}",
         "options": {}
       },
-      "id": "ecd885b9-a6ff-48e2-a395-6d4fee044ea9",
-      "name": "Email admin",
-      "type": "n8n-nodes-base.emailSend",
-      "typeVersion": 2.1,
+      "id": "df272859-7d4a-471f-973f-756be6e45b5d",
+      "name": "Email admin via Brevo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         440,
         200
       ],
-      "credentials": {
-        "smtp": {
-          "id": "brevo-smtp",
-          "name": "Brevo SMTP (LendLoop)"
-        }
-      },
+      "onError": "continueRegularOutput",
       "retryOnFail": true,
       "maxTries": 2
     }
@@ -104,7 +112,7 @@
             "index": 0
           },
           {
-            "node": "Email admin",
+            "node": "Email admin via Brevo",
             "type": "main",
             "index": 0
           }

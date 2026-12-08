@@ -4,7 +4,7 @@
 
 LendLoop is a neighborhood tool-lending board: neighbors list tools, request them for a date range, and get automated e-mail notifications and overdue reminders handled by n8n.
 
-**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Clerk · Convex · n8n · Brevo SMTP
+**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Clerk · Convex · n8n · Brevo
 
 **Live app:** https://lendloop-ashen.vercel.app · **Automation:** n8n (self-hosted via Docker)
 
@@ -45,7 +45,7 @@ flowchart LR
   N -->|session| C[Clerk]
   N <-->|queries & mutations| V[Convex]
   V -->|outbox · signed POST| W[n8n · Railway]
-  W -->|SMTP| B[Brevo]
+  W -->|Brevo API| B[Brevo]
   W -->|signed GET / write-back| V
 ```
 
@@ -100,7 +100,7 @@ Deeper dives: [architecture](./docs/architecture.md) · [threat model](./docs/th
 
 ## Local setup
 
-**Prerequisites:** Node 20+, npm, Docker (for n8n + Mailpit), a Clerk account, a Convex account.
+**Prerequisites:** Node 20+, npm, Docker (for n8n), a Clerk account, a Convex account.
 
 ```bash
 git clone <repo>
@@ -118,10 +118,10 @@ cp .env.example .env.local   # fill in Clerk + Convex values
 ### n8n locally
 
 ```bash
-docker compose up -d      # n8n :5678, Mailpit UI :8025
+docker compose up -d      # n8n :5678 (Mailpit UI :8025 optional)
 ```
 
-Then follow [`n8n/README.md`](./n8n/README.md): import the three workflows, create the SMTP credential (Mailpit locally, Brevo in production), attach it, set the error workflow, activate.
+Then follow [`n8n/README.md`](./n8n/README.md): import the three workflows, add `BREVO_API_KEY`, set the error workflow, activate.
 
 ### Environment variables
 
@@ -170,7 +170,7 @@ tampering, stale timestamps and malformed headers.
    npx convex deploy --cmd "npm run build"
    ```
 3. **n8n on Railway** → Docker image `docker.n8n.io/n8nio/n8n`, volume at `/home/node/.n8n`, Postgres, env vars, public domain. Update `N8N_WEBHOOK_URL` in Convex to `https://<n8n-domain>/webhook/lendloop/request`.
-4. **Brevo** → verify the sender, create an SMTP key, attach as the n8n SMTP credential.
+4. **Brevo** → verify the sender and create an API key; set it as `BREVO_API_KEY` on the n8n host.
 5. In Convex, set `LENDLOOP_CONVEX_URL` on n8n to the **`.convex.site`** host (HTTP actions), not `.convex.cloud`.
 
 ---
@@ -181,10 +181,10 @@ tampering, stale timestamps and malformed headers.
 - **Clerk production instance** with a custom domain, and a Clerk webhook for user lifecycle (instead of on-demand upsert).
 - **Rotate automation secrets** per environment and restrict the n8n editor behind auth/IP allowlist; only `/webhook/*` should be public.
 - **Observability**: Sentry for the app and Convex error hooks, Datadog/log drains for n8n executions, alerts on `automationFailures` and failed outbox rows.
-- **E-mail delivery guarantees**: provider idempotency keys (or an n8n-side dedupe store) to close the at-least-once gap between “SMTP accepted” and “write-back acknowledged”.
+- **E-mail delivery guarantees**: provider idempotency keys (or an n8n-side dedupe store) to close the at-least-once gap between “provider accepted” and “write-back acknowledged”.
 - **Retention & deletion**: account deletion, notification/audit retention windows, backups with tested restores.
 - **Scale**: pagination and search indexes for the board, Convex file storage for tool photos, per-tool calendar view.
-- **Testing**: Playwright end-to-end tests and n8n workflow tests against a mocked SMTP.
+- **Testing**: Playwright end-to-end tests and n8n workflow tests against a mocked e-mail API.
 - **Accessibility audit** and localization.
 
 ---
@@ -198,7 +198,7 @@ convex/                 schema, authz, tools, requests, admin,
                         automation, http actions, HMAC, seed
 convex/_generated/      Convex generated types (committed)
 n8n/workflows/          exported workflow JSON (no secrets)
-docker-compose.yml      n8n + Postgres + Mailpit for local automation
+docker-compose.yml      n8n + Postgres for local automation
 tests/                  vitest + convex-test suites
 docs/                   architecture and threat model
 proxy.ts                Clerk route protection (Next 16 proxy)

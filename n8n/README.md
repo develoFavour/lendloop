@@ -23,24 +23,27 @@ docker compose up -d
 Environment variables come from `.env` (see `.env.example`). They are read in
 workflows with `$env.*`.
 
-## Credentials
+## Brevo e-mail (HTTP API)
 
-Create an **SMTP** credential in n8n named `Brevo SMTP (LendLoop)`:
+The workflows call Brevo's transactional API directly
+(`POST https://api.brevo.com/v3/smtp/email`) with an `api-key` header read from
+`$env.BREVO_API_KEY` — no n8n credential needed, and no SMTP ports to unblock.
 
-| Environment | Host | Port | User / password |
-| --- | --- | --- | --- |
-| Local | `mailpit` | `1025` | none |
-| Production | `smtp-relay.brevo.com` | `587` | Brevo SMTP login + SMTP key |
+1. Brevo → **Senders & IP** → verify `LENDLOOP_FROM_EMAIL`.
+2. Brevo → **SMTP & API → API keys** → create a key.
+3. Put it in `.env` (local) / the Railway service variables (production):
+   `BREVO_API_KEY=...`, then restart n8n.
 
-The e-mail node references the credential by name only. No secret is ever
-inside the exported workflow JSON.
+Without a key the Brevo node returns `401` and the workflow fails into the error
+handler (which is the intended visibility). Mailpit in `docker-compose.yml` is
+only there for SMTP experiments; the shipped workflows don't use it.
 
 ## Import
 
 1. n8n → **Workflows → Import from file**, pick the three JSON files.
-2. Open each workflow and attach the SMTP credential to the e-mail nodes.
-3. In the two e-mail workflows, open **Workflow settings → Error workflow**
-   and select `LendLoop · Error handler`.
+2. Open the two e-mail workflows and, in **Workflow settings → Error workflow**,
+   select `LendLoop · Error handler`.
+3. Make sure `BREVO_API_KEY`, `LENDLOOP_*` and `N8N_*` env vars are set.
 4. Activate `01` and `02` (webhook and schedule).
 
 The Webhook node uses **Raw body** so the HMAC is verified over the exact bytes

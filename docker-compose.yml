@@ -46,6 +46,8 @@ services:
       LENDLOOP_FROM_EMAIL: ${LENDLOOP_FROM_EMAIL}
       LENDLOOP_APP_URL: ${LENDLOOP_APP_URL:-http://localhost:3000}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
+      # Brevo transactional e-mail HTTP API (never committed):
+      BREVO_API_KEY: ${BREVO_API_KEY}
     volumes:
       - n8n_data:/home/node/.n8n
     depends_on:
