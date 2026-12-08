@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import {
   type ButtonHTMLAttributes,
+  type HTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
@@ -18,17 +19,17 @@ type ButtonSize = "sm" | "md";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand text-white hover:bg-brand-strong shadow-sm disabled:bg-brand/50",
+    "bg-highlighter text-ink hover:bg-[#d7e51a] disabled:opacity-45",
   secondary:
-    "border border-line bg-card text-foreground hover:bg-stone-50 disabled:opacity-50",
-  ghost: "text-muted hover:bg-stone-100 hover:text-foreground",
+    "border border-ink bg-transparent text-ink hover:bg-bone disabled:opacity-45",
+  ghost: "bg-transparent text-ink hover:bg-bone disabled:opacity-45",
   danger:
-    "bg-danger text-white hover:bg-red-800 disabled:bg-danger/50 shadow-sm",
+    "border border-danger/40 bg-paper text-danger hover:bg-danger-soft disabled:opacity-45",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs",
-  md: "h-10 px-4 text-sm",
+  sm: "h-9 px-3 text-[13px]",
+  md: "h-11 px-5 text-[14px]",
 };
 
 export function Button({
@@ -45,7 +46,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 rounded-[6px] font-normal transition-colors duration-300 ease-out disabled:cursor-not-allowed",
         buttonVariants[variant],
         buttonSizes[size],
         className,
@@ -60,16 +61,15 @@ export function Button({
 export function Card({
   className,
   children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        "rounded-2xl border border-line bg-card shadow-[0_1px_2px_rgba(28,25,23,0.04)]",
+        "rounded-[16px] border border-hairline bg-paper",
         className,
       )}
+      {...props}
     >
       {children}
     </div>
@@ -81,11 +81,11 @@ export function Card({
 type BadgeTone = "neutral" | "green" | "amber" | "red" | "blue";
 
 const badgeTones: Record<BadgeTone, string> = {
-  neutral: "bg-stone-100 text-stone-600",
-  green: "bg-brand-soft text-brand-strong",
-  amber: "bg-warn-soft text-warn",
-  red: "bg-danger-soft text-danger",
-  blue: "bg-sky-50 text-sky-700",
+  neutral: "border border-hairline bg-bone text-ash",
+  green: "bg-highlighter text-ink",
+  amber: "border border-hairline bg-bone text-ink",
+  red: "border border-danger/25 bg-danger-soft text-danger",
+  blue: "bg-obsidian text-paper",
 };
 
 export function Badge({
@@ -100,7 +100,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] uppercase tracking-[0.04em] font-normal",
         badgeTones[tone],
         className,
       )}
@@ -139,7 +139,10 @@ export function Label({
   return (
     <label
       htmlFor={htmlFor}
-      className={cn("mb-1.5 block text-sm font-medium", className)}
+      className={cn(
+        "mb-1.5 block text-[13px] font-normal text-ink",
+        className,
+      )}
     >
       {children}
     </label>
@@ -147,13 +150,13 @@ export function Label({
 }
 
 const fieldStyles =
-  "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-[0_1px_1px_rgba(28,25,23,0.03)] placeholder:text-stone-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:opacity-60";
+  "w-full rounded-[10px] border border-hairline bg-paper px-3.5 py-2 text-[14px] text-ink placeholder:text-ash transition-colors duration-300 ease-out focus:border-ink focus:outline-none disabled:opacity-60";
 
 export function Input({
   className,
   ...props
 }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(fieldStyles, "h-10", className)} {...props} />;
+  return <input className={cn(fieldStyles, "h-11", className)} {...props} />;
 }
 
 export function Textarea({
@@ -161,7 +164,7 @@ export function Textarea({
   ...props
 }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
-    <textarea className={cn(fieldStyles, "min-h-24", className)} {...props} />
+    <textarea className={cn(fieldStyles, "min-h-24 py-2.5", className)} {...props} />
   );
 }
 
@@ -171,7 +174,7 @@ export function Select({
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(fieldStyles, "h-10", className)} {...props}>
+    <select className={cn(fieldStyles, "h-11", className)} {...props}>
       {children}
     </select>
   );
@@ -179,7 +182,7 @@ export function Select({
 
 export function FieldError({ children }: { children?: ReactNode }) {
   if (!children) return null;
-  return <p className="mt-1 text-xs text-danger">{children}</p>;
+  return <p className="mt-1.5 text-[13px] text-danger">{children}</p>;
 }
 
 /* ----------------------------- Dialog ---------------------------- */
@@ -218,26 +221,28 @@ export function Dialog({
       <button
         type="button"
         aria-label="Close dialog"
-        className="absolute inset-0 cursor-default bg-stone-900/40 backdrop-blur-[2px]"
+        className="absolute inset-0 cursor-default bg-ink/40 backdrop-blur-[8px]"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-line bg-card p-6 shadow-2xl sm:rounded-2xl"
+        className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[16px] border border-hairline bg-paper p-6 sm:rounded-[16px]"
       >
-        <div className="mb-4 flex items-start justify-between gap-4">
+        <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+            <h2 className="text-[20px] leading-[1.3] font-normal tracking-[-0.01em] text-ink">
+              {title}
+            </h2>
             {description ? (
-              <p className="mt-1 text-sm text-muted">{description}</p>
+              <p className="mt-1 text-[14px] text-ash">{description}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-muted hover:bg-stone-100 hover:text-foreground"
+            className="rounded-[6px] p-1.5 text-ash transition-colors duration-300 ease-out hover:bg-bone hover:text-ink"
             aria-label="Close"
           >
             <X className="size-4" />
@@ -264,7 +269,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       aria-label="Dashboard sections"
-      className="flex flex-wrap gap-1 rounded-xl border border-line bg-card p-1"
+      className="inline-flex flex-wrap gap-1 rounded-[12px] border border-hairline bg-paper p-1"
     >
       {items.map((item) => {
         const selected = item.value === value;
@@ -276,18 +281,20 @@ export function Tabs<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(item.value)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+              "inline-flex items-center gap-2 rounded-[6px] px-3.5 py-2 text-[14px] font-normal transition-colors duration-300 ease-out",
               selected
-                ? "bg-brand text-white shadow-sm"
-                : "text-muted hover:bg-stone-100 hover:text-foreground",
+                ? "bg-highlighter text-ink"
+                : "text-ash hover:bg-bone hover:text-ink",
             )}
           >
             {item.label}
             {typeof item.count === "number" && item.count > 0 ? (
               <span
                 className={cn(
-                  "rounded-full px-1.5 text-xs",
-                  selected ? "bg-white/20" : "bg-stone-200 text-stone-600",
+                  "rounded-[6px] px-1.5 py-0.5 text-[11px]",
+                  selected
+                    ? "bg-ink text-paper"
+                    : "bg-bone text-ink",
                 )}
               >
                 {item.count}
@@ -316,7 +323,7 @@ export function Spinner({ className }: { className?: string }) {
         cy="12"
         r="10"
         stroke="currentColor"
-        strokeWidth="4"
+        strokeWidth="3"
       />
       <path
         className="opacity-75"
@@ -337,17 +344,17 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-card/60 px-6 py-12 text-center">
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-muted">{body}</p>
-      {action ? <div className="mt-4">{action}</div> : null}
+    <div className="flex flex-col items-start justify-center rounded-[16px] border border-hairline bg-paper px-6 py-10">
+      <p className="text-[16px] font-normal text-ink">{title}</p>
+      <p className="mt-1 max-w-md text-[14px] text-ash">{body}</p>
+      {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );
 }
 
 export function LoadingBlock({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted">
+    <div className="flex items-center justify-center gap-2.5 py-16 text-[14px] text-ash">
       <Spinner /> {label}
     </div>
   );

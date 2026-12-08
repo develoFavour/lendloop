@@ -71,6 +71,16 @@ export const listForDashboard = query({
       .withIndex("by_status_endDate", (q) => q.eq("status", "approved"))
       .collect();
 
+    const myRequests = await ctx.db
+      .query("borrowRequests")
+      .withIndex("by_borrower", (q) => q.eq("borrowerId", me._id))
+      .collect();
+    const myPendingToolIds = new Set(
+      myRequests
+        .filter((request) => request.status === "pending")
+        .map((request) => request.toolId),
+    );
+
     const loansByTool = new Map<Id<"tools">, Doc<"borrowRequests">[]>();
     for (const loan of approved) {
       const list = loansByTool.get(loan.toolId) ?? [];
@@ -108,6 +118,7 @@ export const listForDashboard = query({
           ownerName: owner ? owner.name.split(" ")[0] : "A neighbor",
           ownerTrusted: owner?.trustedLender ?? false,
           isMine: tool.ownerId === me._id,
+          requestedByMe: myPendingToolIds.has(tool._id),
           availableNow: !outNow && !overdue,
           unavailableUntil:
             futureEnds.length > 0 ? Math.max(...futureEnds) : undefined,

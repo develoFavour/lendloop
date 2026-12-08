@@ -49,16 +49,16 @@ export function MyRequests({ requests }: { requests?: MyRequest[] }) {
   }
 
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
+    <ul className="grid gap-4 md:grid-cols-2">
       {requests.map((request) => (
         <li key={request._id}>
           <Card className="p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="truncate text-base font-semibold tracking-tight">
+                <h3 className="truncate text-[18px] leading-[1.3] font-normal tracking-[-0.01em] text-ink">
                   {request.toolName}
                 </h3>
-                <p className="mt-0.5 text-xs text-muted">
+                <p className="mt-1 text-[13px] text-ash">
                   From {request.lenderName} ·{" "}
                   {formatRange(request.startDate, request.endDate)}
                 </p>
@@ -69,7 +69,7 @@ export function MyRequests({ requests }: { requests?: MyRequest[] }) {
             </div>
 
             {request.status === "pending" ? (
-              <div className="mt-4 flex justify-end">
+              <div className="mt-4 flex justify-end border-t border-hairline pt-4">
                 <Button
                   size="sm"
                   variant="secondary"

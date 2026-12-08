@@ -34,13 +34,13 @@ export function LoanActivity({ requestId }: { requestId: Id<"borrowRequests"> })
   if (!activity || activity.length === 0) return null;
 
   return (
-    <div className="mt-3 border-t border-line/70 pt-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+    <div className="mt-4 border-t border-hairline pt-3">
+      <p className="text-[10px] uppercase tracking-[0.05em] text-ash">
         Automation
       </p>
-      <ul className="mt-1 space-y-0.5">
+      <ul className="mt-1.5 space-y-1">
         {activity.slice(0, 3).map((item) => (
-          <li key={item._id} className="text-xs text-muted">
+          <li key={item._id} className="text-[12px] text-ash">
             {describe(item)}
           </li>
         ))}

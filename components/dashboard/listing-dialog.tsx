@@ -142,7 +142,7 @@ export function ListingDialog({
             maxLength={500}
             required
           />
-          <p className="mt-1 text-right text-xs text-muted">
+          <p className="mt-1 text-right text-[12px] text-ash">
             {description.length}/500
           </p>
         </div>

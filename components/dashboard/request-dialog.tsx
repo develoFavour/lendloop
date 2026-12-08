@@ -103,7 +103,7 @@ export function RequestDialog({
           </div>
         </div>
 
-        <p className="rounded-lg bg-stone-50 px-3 py-2 text-xs text-muted">
+        <p className="rounded-[12px] bg-bone px-3.5 py-2.5 text-[13px] text-ash">
           Requests that overlap an already-approved loan are blocked
           automatically.
         </p>

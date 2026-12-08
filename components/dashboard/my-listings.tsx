@@ -54,7 +54,7 @@ export function MyListings({ tools }: { tools?: Doc<"tools">[] }) {
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">
+        <p className="text-[13px] text-ash">
           {tools.filter((tool) => tool.status === "active").length} active ·{" "}
           {tools.length} total
         </p>
@@ -64,7 +64,7 @@ export function MyListings({ tools }: { tools?: Doc<"tools">[] }) {
       </div>
 
       {tools.length === 0 ? (
-        <div className="mt-4">
+        <div className="mt-5">
           <EmptyState
             title="No listings yet"
             body="Share something from your shed. You can edit or remove it any time."
@@ -76,19 +76,18 @@ export function MyListings({ tools }: { tools?: Doc<"tools">[] }) {
           />
         </div>
       ) : (
-        <ul className="mt-4 grid gap-3 md:grid-cols-2">
+        <ul className="mt-5 grid gap-4 md:grid-cols-2">
           {tools.map((tool) => (
             <li key={tool._id}>
-              <Card className="p-5">
+              <Card className="flex h-full flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-base font-semibold tracking-tight">
+                    <h3 className="truncate text-[18px] leading-[1.3] font-normal tracking-[-0.01em] text-ink">
                       {tool.name}
                     </h3>
-                    <p className="mt-0.5 text-xs text-muted">
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.04em] text-ash">
                       {categoryLabel(tool.category)} ·{" "}
-                      {conditionLabel(tool.condition)} · listed{" "}
-                      {formatDate(tool.createdAt)}
+                      {conditionLabel(tool.condition)} · {formatDate(tool.createdAt)}
                     </p>
                   </div>
                   {tool.status === "removed" ? (
@@ -97,10 +96,10 @@ export function MyListings({ tools }: { tools?: Doc<"tools">[] }) {
                     <Badge tone="green">Active</Badge>
                   )}
                 </div>
-                <p className="mt-3 line-clamp-2 text-sm text-muted">
+                <p className="mt-3 line-clamp-2 text-[14px] leading-[1.5] text-ash">
                   {tool.description}
                 </p>
-                <div className="mt-4 flex justify-end gap-2">
+                <div className="mt-auto flex justify-end gap-2 border-t border-hairline pt-4">
                   <Button
                     size="sm"
                     variant="secondary"

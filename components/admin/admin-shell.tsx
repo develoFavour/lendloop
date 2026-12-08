@@ -14,9 +14,14 @@ export function AdminShell() {
   if (!isAuthenticated) {
     return (
       <div className="mx-auto w-full max-w-md px-4 py-24">
-        <Card className="p-8 text-center">
-          <h1 className="text-xl font-semibold tracking-tight">Admins only</h1>
-          <p className="mt-2 text-sm text-muted">
+        <Card className="p-8">
+          <p className="text-[10px] uppercase tracking-[0.05em] text-ash">
+            Restricted
+          </p>
+          <h1 className="mt-2 text-[24px] leading-[1.17] tracking-[-0.01em] font-normal text-ink">
+            Admins only
+          </h1>
+          <p className="mt-2 text-[14px] text-ash">
             Sign in with an admin account to manage LendLoop.
           </p>
           <div className="mt-6">
@@ -34,12 +39,12 @@ export function AdminShell() {
   if (me.role !== "admin") {
     return (
       <div className="mx-auto w-full max-w-md px-4 py-24">
-        <Card className="p-8 text-center">
-          <ShieldAlert className="mx-auto size-8 text-warn" />
-          <h1 className="mt-3 text-xl font-semibold tracking-tight">
+        <Card className="p-8">
+          <ShieldAlert className="size-6 text-danger" />
+          <h1 className="mt-3 text-[24px] leading-[1.17] tracking-[-0.01em] font-normal text-ink">
             Admins only
           </h1>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-[14px] text-ash">
             Your account doesn’t have admin access. Ask an admin to grant it.
           </p>
         </Card>

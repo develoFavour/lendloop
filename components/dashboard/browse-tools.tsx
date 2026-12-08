@@ -46,10 +46,10 @@ export function BrowseTools({ tools }: { tools?: BrowseTool[] }) {
             type="button"
             onClick={() => setCategory(value)}
             aria-pressed={category === value}
-            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-[6px] border px-3 py-1.5 text-[12px] font-normal transition-colors duration-300 ease-out ${
               category === value
-                ? "border-brand bg-brand text-white"
-                : "border-line bg-card text-muted hover:border-brand/40 hover:text-foreground"
+                ? "border-ink bg-obsidian text-paper"
+                : "border-hairline bg-paper text-ash hover:border-ink/40 hover:text-ink"
             }`}
           >
             {value === "all" ? "All categories" : categoryLabel(value)}
@@ -58,7 +58,7 @@ export function BrowseTools({ tools }: { tools?: BrowseTool[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="mt-5">
+        <div className="mt-6">
           <EmptyState
             title="Nothing here yet"
             body={
@@ -69,22 +69,22 @@ export function BrowseTools({ tools }: { tools?: BrowseTool[] }) {
           />
         </div>
       ) : (
-        <ul className="mt-5 grid gap-3 md:grid-cols-2">
+        <ul className="mt-6 grid gap-4 md:grid-cols-2">
           {filtered.map((tool) => (
             <li key={tool._id}>
-              <Card className="flex h-full flex-col p-5">
+              <Card className="flex h-full flex-col p-5 transition-colors duration-300 ease-out hover:border-ink/40">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-base font-semibold tracking-tight">
+                    <h3 className="truncate text-[18px] leading-[1.3] font-normal tracking-[-0.01em] text-ink">
                       {tool.name}
                     </h3>
-                    <p className="mt-0.5 text-xs text-muted">
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.04em] text-ash">
                       {categoryLabel(tool.category)} ·{" "}
                       {conditionLabel(tool.condition)}
                     </p>
                   </div>
                   {tool.availableNow ? (
-                    <Badge tone="green">Available now</Badge>
+                    <Badge tone="green">Available</Badge>
                   ) : (
                     <Badge tone="amber">
                       <CalendarClock className="size-3" />
@@ -95,26 +95,29 @@ export function BrowseTools({ tools }: { tools?: BrowseTool[] }) {
                   )}
                 </div>
 
-                <p className="mt-3 line-clamp-2 text-sm text-muted">
+                <p className="mt-3 line-clamp-2 text-[14px] leading-[1.5] text-ash">
                   {tool.description}
                 </p>
 
-                <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-                  <p className="flex items-center gap-1.5 text-xs text-muted">
-                    <Handshake className="size-3.5" />
-                    {tool.isMine ? "Your listing" : `From ${tool.ownerName}`}
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-hairline pt-4">
+                  <div className="flex flex-wrap items-center gap-2 text-[13px] text-ash">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Handshake className="size-3.5" />
+                      {tool.isMine ? "Your listing" : `From ${tool.ownerName}`}
+                    </span>
                     {tool.ownerTrusted && !tool.isMine ? (
-                      <Badge tone="green" className="ml-1">
-                        Trusted lender
-                      </Badge>
+                      <Badge tone="blue">Trusted lender</Badge>
                     ) : null}
-                  </p>
+                  </div>
                   <Button
                     size="sm"
-                    disabled={tool.isMine || !tool.availableNow}
+                    variant={tool.requestedByMe ? "secondary" : "primary"}
+                    disabled={
+                      tool.isMine || !tool.availableNow || tool.requestedByMe
+                    }
                     onClick={() => setSelected(tool)}
                   >
-                    Request
+                    {tool.requestedByMe ? "Requested" : "Request"}
                   </Button>
                 </div>
               </Card>

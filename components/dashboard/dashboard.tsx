@@ -7,7 +7,7 @@ import { BrowseTools } from "@/components/dashboard/browse-tools";
 import { IncomingRequests } from "@/components/dashboard/incoming-requests";
 import { MyListings } from "@/components/dashboard/my-listings";
 import { MyRequests } from "@/components/dashboard/my-requests";
-import { Tabs } from "@/components/ui";
+import { Badge, Tabs } from "@/components/ui";
 
 type Tab = "browse" | "listings" | "requests" | "incoming";
 
@@ -24,19 +24,20 @@ export function Dashboard({
   const incoming = useQuery(api.requests.listIncoming);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
         <div>
-          <p className="text-sm text-muted">Welcome back</p>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <p className="text-[10px] uppercase tracking-[0.05em] text-ash">
+            Member workspace
+          </p>
+          <h1 className="mt-2 text-[28px] leading-[1.14] tracking-[-0.02em] font-normal text-ink sm:text-[40px]">
             {me.name.split(" ")[0]}’s loop
           </h1>
         </div>
-        {me.role === "admin" ? (
-          <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong">
-            Admin
-          </span>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {me.trustedLender ? <Badge tone="blue">Trusted lender</Badge> : null}
+          {me.role === "admin" ? <Badge tone="blue">Admin</Badge> : null}
+        </div>
       </div>
 
       <div className="mt-6">

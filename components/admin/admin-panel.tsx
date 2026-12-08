@@ -29,9 +29,13 @@ type AdminTab = "loans" | "listings" | "people" | "automation" | "audit";
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <Card className="px-4 py-3">
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p>
+    <Card className="px-4 py-4">
+      <p className="text-[10px] uppercase tracking-[0.05em] text-ash">
+        {label}
+      </p>
+      <p className="mt-2 text-[28px] leading-[1.14] tracking-[-0.02em] font-normal text-ink">
+        {value}
+      </p>
     </Card>
   );
 }
@@ -96,18 +100,22 @@ export function AdminPanel() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
         <div>
-          <p className="text-sm text-muted">Operations</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Admin</h1>
+          <p className="text-[10px] uppercase tracking-[0.05em] text-ash">
+            Operations
+          </p>
+          <h1 className="mt-2 text-[28px] leading-[1.14] tracking-[-0.02em] font-normal text-ink sm:text-[40px]">
+            Admin
+          </h1>
         </div>
-        <Badge tone="green">
+        <Badge tone="blue">
           <ShieldCheck className="size-3.5" /> Admin access
         </Badge>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatCard label="Active listings" value={overview.stats.activeListings} />
         <StatCard label="Members" value={overview.stats.totalUsers} />
         <StatCard label="Pending" value={overview.stats.pendingRequests} />
@@ -133,31 +141,31 @@ export function AdminPanel() {
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         {tab === "loans" ? (
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[680px] text-sm">
-                <thead className="bg-stone-50 text-left text-xs uppercase tracking-wider text-muted">
+              <table className="w-full min-w-[680px] text-[14px]">
+                <thead className="border-b border-hairline bg-bone text-left text-[10px] uppercase tracking-[0.05em] text-ash">
                   <tr>
-                    <th className="px-4 py-3 font-medium">Tool</th>
-                    <th className="px-4 py-3 font-medium">Borrower</th>
-                    <th className="px-4 py-3 font-medium">Lender</th>
-                    <th className="px-4 py-3 font-medium">Dates</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-5 py-3.5 font-normal">Tool</th>
+                    <th className="px-5 py-3.5 font-normal">Borrower</th>
+                    <th className="px-5 py-3.5 font-normal">Lender</th>
+                    <th className="px-5 py-3.5 font-normal">Dates</th>
+                    <th className="px-5 py-3.5 font-normal">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line/70">
+                <tbody className="divide-y divide-hairline">
                   {overview.loans.map((loan) => (
                     <tr key={loan._id}>
-                      <td className="px-4 py-3 font-medium">{loan.toolName}</td>
-                      <td className="px-4 py-3 text-muted">{loan.borrowerName}</td>
-                      <td className="px-4 py-3 text-muted">{loan.lenderName}</td>
-                      <td className="px-4 py-3 text-muted">
+                      <td className="px-5 py-3.5 text-ink">{loan.toolName}</td>
+                      <td className="px-5 py-3.5 text-ash">{loan.borrowerName}</td>
+                      <td className="px-5 py-3.5 text-ash">{loan.lenderName}</td>
+                      <td className="px-5 py-3.5 text-ash">
                         {formatRange(loan.startDate, loan.endDate)}
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap items-center gap-1">
+                      <td className="px-5 py-3.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Badge tone={statusTone(loan.status)}>
                             {statusLabel(loan.status)}
                           </Badge>
@@ -170,7 +178,7 @@ export function AdminPanel() {
                   ))}
                   {overview.loans.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-muted">
+                      <td colSpan={5} className="px-5 py-8 text-center text-ash">
                         No loans yet.
                       </td>
                     </tr>
@@ -184,40 +192,40 @@ export function AdminPanel() {
         {tab === "listings" ? (
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[680px] text-sm">
-                <thead className="bg-stone-50 text-left text-xs uppercase tracking-wider text-muted">
+              <table className="w-full min-w-[680px] text-[14px]">
+                <thead className="border-b border-hairline bg-bone text-left text-[10px] uppercase tracking-[0.05em] text-ash">
                   <tr>
-                    <th className="px-4 py-3 font-medium">Tool</th>
-                    <th className="px-4 py-3 font-medium">Owner</th>
-                    <th className="px-4 py-3 font-medium">Category</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
-                    <th className="px-4 py-3 font-medium text-right">Action</th>
+                    <th className="px-5 py-3.5 font-normal">Tool</th>
+                    <th className="px-5 py-3.5 font-normal">Owner</th>
+                    <th className="px-5 py-3.5 font-normal">Category</th>
+                    <th className="px-5 py-3.5 font-normal">Status</th>
+                    <th className="px-5 py-3.5 text-right font-normal">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line/70">
+                <tbody className="divide-y divide-hairline">
                   {(tools ?? []).map((tool) => (
                     <tr key={tool._id}>
-                      <td className="px-4 py-3">
-                        <p className="font-medium">{tool.name}</p>
-                        <p className="text-xs text-muted">
+                      <td className="px-5 py-3.5">
+                        <p className="text-ink">{tool.name}</p>
+                        <p className="text-[12px] text-ash">
                           {conditionLabel(tool.condition)}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-muted">
-                        <p>{tool.ownerName}</p>
-                        <p className="text-xs">{tool.ownerEmail}</p>
+                      <td className="px-5 py-3.5 text-ash">
+                        <p className="text-ink">{tool.ownerName}</p>
+                        <p className="text-[12px]">{tool.ownerEmail}</p>
                       </td>
-                      <td className="px-4 py-3 text-muted">
+                      <td className="px-5 py-3.5 text-ash">
                         {categoryLabel(tool.category)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         {tool.status === "active" ? (
                           <Badge tone="green">Active</Badge>
                         ) : (
                           <Badge tone="red">Removed</Badge>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-3.5 text-right">
                         {tool.status === "active" ? (
                           <Button
                             size="sm"
@@ -240,14 +248,14 @@ export function AdminPanel() {
         ) : null}
 
         {tab === "people" ? (
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-4 md:grid-cols-2">
             {(users ?? []).map((user) => (
               <li key={user._id}>
-                <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{user.name}</p>
-                    <p className="truncate text-xs text-muted">{user.email}</p>
-                    <div className="mt-1 flex gap-1">
+                    <p className="truncate text-[16px] text-ink">{user.name}</p>
+                    <p className="truncate text-[13px] text-ash">{user.email}</p>
+                    <div className="mt-2 flex gap-1.5">
                       <Badge tone={user.role === "admin" ? "blue" : "neutral"}>
                         {user.role}
                       </Badge>
@@ -274,25 +282,25 @@ export function AdminPanel() {
         {tab === "automation" ? (
           <div className="space-y-3">
             {(failures ?? []).length === 0 ? (
-              <Card className="px-6 py-10 text-center text-sm text-muted">
-                No automation failures recorded. Nice.
+              <Card className="px-6 py-10 text-center text-[14px] text-ash">
+                No automation failures recorded.
               </Card>
             ) : (
               (failures ?? []).map((failure) => (
-                <Card key={failure._id} className="p-4">
+                <Card key={failure._id} className="p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium">
+                      <p className="text-[14px] text-ink">
                         {failure.source}{" "}
-                        <span className="font-normal text-muted">
+                        <span className="text-ash">
                           · {formatDateTime(failure.createdAt)}
                         </span>
                       </p>
-                      <p className="mt-1 break-words text-sm text-muted">
+                      <p className="mt-1 break-words text-[14px] text-ash">
                         {failure.message}
                       </p>
                       {failure.requestId ? (
-                        <p className="mt-1 text-xs text-muted">
+                        <p className="mt-1 text-[12px] text-ash">
                           Loan: {failure.requestId}
                         </p>
                       ) : null}
@@ -318,24 +326,24 @@ export function AdminPanel() {
         ) : null}
 
         {tab === "audit" ? (
-          <Card className="divide-y divide-line/70">
+          <Card className="divide-y divide-hairline">
             {(audit ?? []).length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-muted">
+              <p className="px-5 py-8 text-center text-[14px] text-ash">
                 No audit events yet.
               </p>
             ) : (
               (audit ?? []).map((event) => (
-                <div key={event._id} className="flex items-start gap-3 px-4 py-3">
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" />
+                <div key={event._id} className="flex items-start gap-3 px-5 py-3.5">
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ink" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm">
-                      <span className="font-medium">{event.action}</span>{" "}
-                      <span className="text-muted">
+                    <p className="text-[14px] text-ink">
+                      {event.action}{" "}
+                      <span className="text-ash">
                         on {event.targetType}
                         {event.detail ? ` · ${event.detail}` : ""}
                       </span>
                     </p>
-                    <p className="text-xs text-muted">
+                    <p className="text-[12px] text-ash">
                       {event.actorName} · {formatDateTime(event.createdAt)}
                     </p>
                   </div>
