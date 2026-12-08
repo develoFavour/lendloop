@@ -6,7 +6,7 @@ LendLoop is a neighborhood tool-lending board: neighbors list tools, request the
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Clerk · Convex · n8n · Brevo SMTP
 
-**Live app:** https://lendloop-ashen.vercel.app · **Automation:** n8n on Railway
+**Live app:** https://lendloop-ashen.vercel.app · **Automation:** n8n (self-hosted via Docker)
 
 ---
 
